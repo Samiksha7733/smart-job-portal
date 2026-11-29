@@ -9,7 +9,6 @@ export const registerUser = async (req, res) => {
   try {
     const { name, email, password, role } = req.body;
 
-    // Check required fields
     if (!name || !email || !password) {
       return res.status(400).json({
         success: false,
@@ -17,7 +16,6 @@ export const registerUser = async (req, res) => {
       });
     }
 
-    // Validate password
     if (password.length < 8) {
       return res.status(400).json({
         success: false,
@@ -27,7 +25,6 @@ export const registerUser = async (req, res) => {
 
     const normalizedEmail = email.toLowerCase().trim();
 
-    // Check existing user
     const existingUser = await User.findOne({
       email: normalizedEmail,
     });
@@ -39,10 +36,8 @@ export const registerUser = async (req, res) => {
       });
     }
 
-    // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create user
     const user = await User.create({
       name: name.trim(),
       email: normalizedEmail,
@@ -78,7 +73,6 @@ export const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // Check required fields
     if (!email || !password) {
       return res.status(400).json({
         success: false,
@@ -86,7 +80,6 @@ export const loginUser = async (req, res) => {
       });
     }
 
-    // Find user
     const user = await User.findOne({
       email: email.toLowerCase().trim(),
     });
@@ -98,7 +91,6 @@ export const loginUser = async (req, res) => {
       });
     }
 
-    // Compare password
     const isMatch = await bcrypt.compare(
       password,
       user.password
@@ -111,7 +103,6 @@ export const loginUser = async (req, res) => {
       });
     }
 
-    // Generate JWT token
     const token = jwt.sign(
       {
         id: user._id,
@@ -123,7 +114,6 @@ export const loginUser = async (req, res) => {
       }
     );
 
-    // Login successful
     res.status(200).json({
       success: true,
       message: "Login successful!",
@@ -146,3 +136,97 @@ export const loginUser = async (req, res) => {
   }
 };
 
+
+// ================= GET USER PROFILE =================
+
+export const getProfile = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.id).select(
+      "-password"
+    );
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      user,
+    });
+
+  } catch (error) {
+    console.error("Get profile error:", error.message);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to fetch profile",
+    });
+  }
+};
+
+
+// ================= UPDATE USER PROFILE =================
+
+export const updateProfile = async (req, res) => {
+  try {
+    const { name, email } = req.body;
+
+    if (!name || !email) {
+      return res.status(400).json({
+        success: false,
+        message: "Name and email are required",
+      });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+
+    // Check if another user already uses this email
+    const existingUser = await User.findOne({
+      email: normalizedEmail,
+      _id: { $ne: req.user.id },
+    });
+
+    if (existingUser) {
+      return res.status(409).json({
+        success: false,
+        message: "Email already registered to another user",
+      });
+    }
+
+    const user = await User.findById(req.user.id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    user.name = name.trim();
+    user.email = normalizedEmail;
+
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Profile updated successfully!",
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    });
+
+  } catch (error) {
+    console.error("Update profile error:", error.message);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to update profile",
+    });
+  }
+};

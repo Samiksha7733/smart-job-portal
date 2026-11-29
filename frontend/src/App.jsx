@@ -1,4 +1,4 @@
-
+import Profile from "./pages/Profile";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Home from "./pages/Home";
@@ -34,6 +34,11 @@ function App() {
             path="/recruiter-dashboard"
             element={<RecruiterDashboard />}
           />
+        </Route>
+        <Route
+           path="/profile"
+           element={<ProtectedRoute allowedRole="jobseeker" />}>
+           <Route index element={<Profile />} />
         </Route>
 
       </Routes>

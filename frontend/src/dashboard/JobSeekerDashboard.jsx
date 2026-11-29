@@ -143,9 +143,11 @@ function JobSeekerDashboard() {
             <LayoutDashboard /> Dashboard
           </p>
 
-          <p className="flex items-center gap-3">
-            <User /> My Profile
-          </p>
+          <Link
+              to="/profile"
+              className="flex items-center gap-3 hover:text-blue-400 transition">
+               <User /> My Profile
+          </Link>
 
           <p className="flex items-center gap-3">
             <FileText /> My Resume

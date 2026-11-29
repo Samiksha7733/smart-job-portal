@@ -1,0 +1,19 @@
+$kind: http-request
+name: http://localhost:5000/api/auth/register
+description: ""
+url: http://localhost:5000/api/auth/register
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"name\": \"Samiksha\",\r
+
+    \  \"email\": \"samiksha.test@gmail.com\",\r
+
+    \  \"password\": \"Test12345\",\r
+
+    \  \"role\": \"jobseeker\"\r
+
+    }"
+order: 1000
